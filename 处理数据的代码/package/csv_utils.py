@@ -1,6 +1,5 @@
 import pandas as pd
 import os
-import inspect
 
 
 def read_csv_to_df(file_path):
@@ -48,8 +47,10 @@ def save_df_to_csv(df, file_path):
         return False
 
 def parseRelativePath(path, base_dir=None):
+    import inspect
+    import os
     """
-    将相对路径转换为绝对路径
+    将相对路径转换为绝对路径，并确保目录存在
     
     参数:
         path (str): 相对路径
@@ -72,7 +73,15 @@ def parseRelativePath(path, base_dir=None):
         except (IndexError, AttributeError, TypeError):
             # 如果无法获取调用方信息，则使用当前文件所在目录
             base_dir = os.path.dirname(os.path.abspath(__file__))
-    return os.path.normpath(os.path.join(base_dir, path))
+    # 获取绝对路径
+    abs_path = os.path.normpath(os.path.join(base_dir, path))
+    
+    # 确保目录存在
+    dir_path = os.path.dirname(abs_path)
+    if not os.path.exists(dir_path):
+        os.makedirs(dir_path, exist_ok=True)
+    
+    return abs_path
 
 if __name__ == '__main__':
     # 示例用法
