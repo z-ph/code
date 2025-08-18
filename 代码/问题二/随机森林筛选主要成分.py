@@ -66,6 +66,16 @@ def load_data(file_path):
     
     # 读取数据
     data = pd.read_csv(abs_file_path)
+    # 检查是否有表面风化列
+    if '表面风化' in data.columns:
+        print("数据中包含'表面风化'列")
+        print(f"表面风化类别: {data['表面风化'].unique()}")
+        
+        # 筛选无风化的数据
+        data = data[data['表面风化'] == '无风化']
+        print(f"筛选出表面风化为'无风化'的数据，共 {data.shape[0]} 行")
+    else:
+        print("警告: 数据中未找到'表面风化'列，无法进行风化状态筛选")
     
     # 假设数据中'类型'列为目标变量，其他化学成分为特征变量
     if '类型' not in data.columns:
