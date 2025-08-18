@@ -1,6 +1,6 @@
 import pandas as pd
 import os
-from csv_utils import save_df_to_csv,parseRelativePath
+from .csv_utils import save_df_to_csv,parseRelativePath
 
 
 def convertXlsxToCsv(xlsx_path):

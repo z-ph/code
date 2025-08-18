@@ -1,7 +1,7 @@
 import pandas as pd
 import numpy as np
 import os
-from csv_utils import read_csv_to_df, save_df_to_csv, parseRelativePath
+from .csv_utils import read_csv_to_df, save_df_to_csv, parseRelativePath
 
 
 def clr_transform(df, chemical_cols=None, zero_replacement=0.001):

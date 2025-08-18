@@ -1,5 +1,6 @@
 import pandas as pd
 import os
+import inspect
 
 
 def read_csv_to_df(file_path):
@@ -46,8 +47,32 @@ def save_df_to_csv(df, file_path):
         print(f"错误信息: {str(e)}")
         return False
 
-def parseRelativePath(path):
-    return os.path.join(os.path.dirname(os.path.abspath(__file__)), path)
+def parseRelativePath(path, base_dir=None):
+    """
+    将相对路径转换为绝对路径
+    
+    参数:
+        path (str): 相对路径
+        base_dir (str, optional): 基准目录。如果未指定，则自动获取调用方模块的目录
+    
+    返回:
+        str: 转换后的绝对路径
+    """
+    if base_dir is None:
+        try:
+            # 获取调用栈信息
+            stack = inspect.stack()
+            # 找到调用该函数的模块信息 (通常是栈中的第三个元素)
+            caller_frame = stack[1]
+            caller_module = inspect.getmodule(caller_frame[0])
+            # 获取调用方模块的文件路径
+            caller_file_path = caller_module.__file__
+            # 获取调用方模块所在目录
+            base_dir = os.path.dirname(os.path.abspath(caller_file_path))
+        except (IndexError, AttributeError, TypeError):
+            # 如果无法获取调用方信息，则使用当前文件所在目录
+            base_dir = os.path.dirname(os.path.abspath(__file__))
+    return os.path.normpath(os.path.join(base_dir, path))
 
 if __name__ == '__main__':
     # 示例用法

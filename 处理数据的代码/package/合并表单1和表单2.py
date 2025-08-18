@@ -1,7 +1,7 @@
 # 把表格二作为主要的，在表格二中插入对应的表格一的数据
 import pandas as pd
 import os
-from csv_utils import parseRelativePath, save_df_to_csv,read_csv_to_df
+from .csv_utils import parseRelativePath, save_df_to_csv,read_csv_to_df
 
 
 

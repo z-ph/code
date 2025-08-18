@@ -1,18 +1,12 @@
 # 导入所有模块
-import 补齐表单1缺失数据
-import 补齐表单二三缺失数据
-import 合并表单1和表单2 
-import 剔除不在范围内的数据
-import 剔除表单2分类含量不匹配
-import 提取xlsx为csv 
-import CLR变换
 
-from csv_utils import save_df_to_csv, parseRelativePath
+from package import 补齐表单1缺失数据, 补齐表单二三缺失数据, 合并表单1和表单2, 剔除不在范围内的数据, 剔除表单2分类含量不匹配, 提取xlsx为csv, CLR变换
+
+from package.csv_utils import save_df_to_csv, parseRelativePath
 # 对每个化学成分做CLR变换
 import os
 
-
-
+# 解析xlsx文件路径
 xlsx_path = parseRelativePath('../数据/原始数据/附件.xlsx')
 
 df_dict = 提取xlsx为csv.convertXlsxToCsv(xlsx_path)
