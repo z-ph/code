@@ -80,8 +80,8 @@ def load_data(file_path, type_filter=None, weathered_filter=None):
             print(f'已筛选出{weathered_filter}数据，共 {len(data)} 行')
     
     # 提取指定的五个化学成分作为特征
-    # specified_features = ['氧化钡(BaO)', '氧化铅(PbO)', '氧化钾(K2O)', '氧化铝(Al2O3)', '氧化锶(SrO)']
-    specified_features = ['氧化钡(BaO)', '氧化铅(PbO)', '氧化钾(K2O)', '氧化铝(Al2O3)', ]
+
+    specified_features = ['氧化钡(BaO)', '氧化铅(PbO)', '氧化钾(K2O)', '二氧化硅(SiO2)', ]
     
     # 检查数据中是否包含所有指定的特征
     missing_features = [feat for feat in specified_features if feat not in data.columns]
