@@ -254,7 +254,7 @@ def main():
     """
     # 数据路径
     data_path = '../../数据/预处理后的数据/表单2.csv'
-    
+    output_dir = parseRelativePath('../../结果/问题二/随机森林筛选')
     # 加载数据
     print("正在加载数据...")
     X, y, feature_names = load_data(data_path)
@@ -272,7 +272,7 @@ def main():
     
     # 绘制特征重要性图
     print("\n正在绘制特征重要性图...")
-    plot_feature_importance(feature_importance, top_n=10, save_path='./img/特征重要性图.png')
+    plot_feature_importance(feature_importance, top_n=10, save_path=os.path.join(output_dir, '特征重要性图.png'))
     
     # 选择关键特征
     top_n = 5
@@ -282,8 +282,8 @@ def main():
     
     # 保存结果
     print("\n正在保存结果...")
-    save_feature_importance(feature_importance, './特征重要性结果.csv')
-    save_key_features(X_key, y, './关键特征数据.csv')
+    save_feature_importance(feature_importance, os.path.join(output_dir, '特征重要性结果.csv'))
+    save_key_features(X_key, y, os.path.join(output_dir, '关键特征数据.csv'))
     
     print("\n随机森林特征选择完成!")
 
