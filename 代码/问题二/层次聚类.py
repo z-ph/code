@@ -51,6 +51,9 @@ plt.rcParams["font.family"] = ["Microsoft YaHei", "SimHei", "SimSun", "KaiTi"]
 plt.rcParams['axes.unicode_minus'] = False
 
 
+# 提取指定的化学成分作为特征
+
+specified_features = ['氧化钡(BaO)', '氧化铅(PbO)', '氧化钾(K2O)', '二氧化硅(SiO2)' ]
 def load_data(file_path, type_filter=None, weathered_filter=None):
     """
     加载预处理后的数据，并可选择筛选特定类型和表面风化的数据
@@ -79,9 +82,7 @@ def load_data(file_path, type_filter=None, weathered_filter=None):
             data = data[data['表面风化'] == weathered_filter]
             print(f'已筛选出{weathered_filter}数据，共 {len(data)} 行')
     
-    # 提取指定的五个化学成分作为特征
 
-    specified_features = ['氧化钡(BaO)', '氧化铅(PbO)', '氧化钾(K2O)', '二氧化硅(SiO2)', ]
     
     # 检查数据中是否包含所有指定的特征
     missing_features = [feat for feat in specified_features if feat not in data.columns]
@@ -119,21 +120,31 @@ def perform_hierarchical_clustering(features, linkage_method='average', metric='
     return Z
 
 
-def plot_dendrogram(Z, title='层次聚类树状图', save_path='层次聚类树状图.png'):
+def plot_dendrogram(Z, data, title='层次聚类树状图', save_path='层次聚类树状图.png'):
     # 确保保存路径在img目录下
     save_path = os.path.join('./img', save_path)
     """
-    绘制层次聚类树状图
+    绘制层次聚类树状图，使用文物采样点作为标识
     
     参数:
         Z: 聚类结果矩阵
+        data: 包含文物采样点信息的DataFrame
         title: 图表标题
         save_path: 图表保存路径
     """
     plt.figure(figsize=(15, 8))
-    dendrogram(Z, leaf_rotation=90, leaf_font_size=8)
+    
+    # 检查是否有采样点列
+    if '文物采样点' in data.columns:
+        labels = data['文物采样点'].values
+        print(f'使用文物采样点作为树状图标识')
+    else:
+        labels = [f'样本{i}' for i in range(len(data))]
+        print(f'数据中未找到"文物采样点"列，使用默认标识')
+        
+    dendrogram(Z, leaf_rotation=90, leaf_font_size=8, labels=labels)
     plt.title(title)
-    plt.xlabel('样本索引')
+    plt.xlabel('文物采样点')
     plt.ylabel('距离')
     plt.tight_layout()
     plt.savefig(save_path, dpi=300)
@@ -212,8 +223,9 @@ def subcluster_analysis(data, clusters, type_name):
         print(f'样本数量: {len(group)}')
         
         # 计算主要特征的平均值
-        # 使用指定的五个化学成分作为关键特征
-        key_features = ['氧化钡(BaO)', '氧化铅(PbO)', '氧化钾(K2O)', '氧化铝(Al2O3)', '氧化锶(SrO)']
+        # 使用指定的化学成分作为关键特征
+        key_features = specified_features
+
         
         if key_features:
             feature_means = group[key_features].mean()
@@ -259,7 +271,7 @@ def main():
         print(f'{glass_type}玻璃层次聚类完成')
         
         # 绘制树状图
-        plot_dendrogram(Z, title=f'{glass_type}玻璃层次聚类树状图', save_path=os.path.join(output_dir, f'{glass_type}玻璃层次聚类树状图.png'))
+        plot_dendrogram(Z, data, title=f'{glass_type}玻璃层次聚类树状图', save_path=os.path.join(output_dir, f'{glass_type}玻璃层次聚类树状图.png'))
         
         # 确定最佳聚类数
         optimal_clusters = determine_optimal_clusters(
