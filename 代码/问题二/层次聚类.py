@@ -62,7 +62,7 @@ def load_data(file_path, type_filter=None, weathered_filter=None):
     
     返回:
         data: 筛选后的DataFrame
-        features: 用于聚类的特征数据
+        features: 用于聚类的特征数据（仅包含指定的五个化学成分）
     """
     data = pd.read_csv(file_path, encoding='utf-8-sig')
     
@@ -79,9 +79,21 @@ def load_data(file_path, type_filter=None, weathered_filter=None):
             data = data[data['表面风化'] == weathered_filter]
             print(f'已筛选出{weathered_filter}数据，共 {len(data)} 行')
     
-    # 提取化学成分作为特征
-    feature_columns = data.select_dtypes(include=['number']).columns.tolist()
-    features = data[feature_columns]
+    # 提取指定的五个化学成分作为特征
+    # specified_features = ['氧化钡(BaO)', '氧化铅(PbO)', '氧化钾(K2O)', '氧化铝(Al2O3)', '氧化锶(SrO)']
+    specified_features = ['氧化钡(BaO)', '氧化铅(PbO)', '氧化钾(K2O)', '氧化铝(Al2O3)', ]
+    
+    # 检查数据中是否包含所有指定的特征
+    missing_features = [feat for feat in specified_features if feat not in data.columns]
+    if missing_features:
+        print(f'警告: 数据中缺少以下指定特征: {missing_features}')
+        # 只选择存在的特征
+        available_features = [feat for feat in specified_features if feat in data.columns]
+        features = data[available_features]
+        print(f'使用可用的特征: {available_features}')
+    else:
+        features = data[specified_features]
+        print(f'使用指定的五个特征: {specified_features}')
     
     return data, features
 
@@ -174,7 +186,8 @@ def subcluster_analysis(data, clusters, type_name):
         type_name: 玻璃类型名称
     
     返回:
-        subcluster_results: 亚类划分结果
+        df: 亚类划分结果
+
     """
     # 亚类划分结果分析
     data['聚类标签'] = clusters
@@ -196,11 +209,8 @@ def subcluster_analysis(data, clusters, type_name):
         print(f'样本数量: {len(group)}')
         
         # 计算主要特征的平均值
-        key_features = []
-        if type_name == '高钾':
-            key_features = ['氧化钾(K2O)', '氧化钙(CaO)']
-        elif type_name == '铅钡':
-            key_features = ['氧化铅(PbO)', '氧化钡(BaO)']
+        # 使用指定的五个化学成分作为关键特征
+        key_features = ['氧化钡(BaO)', '氧化铅(PbO)', '氧化钾(K2O)', '氧化铝(Al2O3)', '氧化锶(SrO)']
         
         if key_features:
             feature_means = group[key_features].mean()
@@ -215,12 +225,10 @@ def subcluster_analysis(data, clusters, type_name):
                 '特征均值': feature_means.to_dict()
             }
     
-    # 保存亚类划分结果
+
     subcluster_df = pd.DataFrame.from_dict(subcluster_results, orient='index')
-    subcluster_df.to_csv(f'{type_name}玻璃亚类划分结果.csv', encoding='utf-8-sig')
-    print(f'\n{type_name}玻璃亚类划分结果已保存至 {type_name}玻璃亚类划分结果.csv')
-    
-    return subcluster_results
+
+    return subcluster_df
 
 
 def main():
@@ -229,7 +237,9 @@ def main():
     """
     # 数据文件路径
     file_path = parseRelativePath('../../数据/预处理后的数据/表单2.csv')
-    
+    output_dir = parseRelativePath('../../结果/问题二/层次聚类/')
+
+
     # 分别处理铅钡玻璃和高钾玻璃的无风化数据
     for glass_type in ['铅钡', '高钾']:
         print(f'\n===== 开始分析{glass_type}玻璃的无风化数据 =====')
@@ -246,23 +256,28 @@ def main():
         print(f'{glass_type}玻璃层次聚类完成')
         
         # 绘制树状图
-        plot_dendrogram(Z, title=f'{glass_type}玻璃层次聚类树状图', save_path=parseRelativePath(f'./{glass_type}/玻璃层次聚类树状图.png'))
+        plot_dendrogram(Z, title=f'{glass_type}玻璃层次聚类树状图', save_path=os.path.join(output_dir, f'{glass_type}玻璃层次聚类树状图.png'))
         
         # 确定最佳聚类数
         optimal_clusters = determine_optimal_clusters(
-            Z, features, max_clusters=10, save_path=parseRelativePath(f'./{glass_type}/玻璃轮廓系数图.png')
+            Z, features, max_clusters=10, save_path=os.path.join(output_dir, f'{glass_type}玻璃轮廓系数图.png')
         )
         
         # 获取聚类标签
         clusters = fcluster(Z, optimal_clusters, criterion='maxclust')
         
         # 亚类划分分析
-        subcluster_analysis(data, clusters, glass_type)
+        subcluster_df = subcluster_analysis(data, clusters, glass_type)
+
         
         # 保存完整分析结果
-        data.to_csv(parseRelativePath(f'./{glass_type}/玻璃层次聚类分析结果.csv'), encoding='utf-8-sig')
-        print(f'{glass_type}玻璃完整分析结果已保存至 {parseRelativePath(f"./{glass_type}/玻璃层次聚类分析结果.csv")}')
+        data.to_csv(os.path.join(output_dir, f'{glass_type}玻璃层次聚类分析结果.csv'), encoding='utf-8-sig')
+        print(f'{glass_type}玻璃完整分析结果已保存至 {os.path.join(output_dir, f"{glass_type}玻璃层次聚类分析结果.csv")}')
         
+        # 保存亚类划分结果
+        subcluster_df.to_csv(os.path.join(output_dir, f'{glass_type}玻璃亚类划分结果.csv'), encoding='utf-8-sig')
+        print(f'{glass_type}玻璃亚类划分结果已保存至 {os.path.join(output_dir, f"{glass_type}玻璃亚类划分结果.csv")}')
+    
     print('\n===== 所有分析完成 =====')
 
 
