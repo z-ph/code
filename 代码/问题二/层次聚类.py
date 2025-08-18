@@ -98,7 +98,7 @@ def load_data(file_path, type_filter=None, weathered_filter=None):
     return data, features
 
 
-def perform_hierarchical_clustering(features, linkage_method='average', metric='euclidean'):
+def perform_hierarchical_clustering(features, linkage_method='average', metric='cosine'):
     """
     执行层次聚类
     
@@ -111,6 +111,8 @@ def perform_hierarchical_clustering(features, linkage_method='average', metric='
         Z: 聚类结果矩阵
     """
     # 第二步: 距离度量选择 - 欧氏距离
+    # 第三步: 层次聚类步骤 - 使用类平均法
+    # 第二步: 距离度量选择 - 余弦相似度
     # 第三步: 层次聚类步骤 - 使用类平均法
     Z = linkage(features, method=linkage_method, metric=metric)
     return Z
@@ -252,7 +254,7 @@ def main():
             continue
         
         # 执行层次聚类 (使用类平均法)
-        Z = perform_hierarchical_clustering(features, linkage_method='average', metric='euclidean')
+        Z = perform_hierarchical_clustering(features, linkage_method='average', metric='cosine')
         print(f'{glass_type}玻璃层次聚类完成')
         
         # 绘制树状图

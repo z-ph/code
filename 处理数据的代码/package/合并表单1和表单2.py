@@ -1,7 +1,17 @@
 # 把表格二作为主要的，在表格二中插入对应的表格一的数据
 import pandas as pd
 import os
-from .csv_utils import parseRelativePath, save_df_to_csv,read_csv_to_df
+# 解决相对导入问题
+if __name__ == '__main__':
+    # 当作为脚本直接运行时，添加父目录到Python路径
+    import sys
+    current_dir = os.path.dirname(os.path.abspath(__file__))
+    parent_dir = os.path.dirname(current_dir)
+    sys.path.append(parent_dir)
+    from package.csv_utils import parseRelativePath, save_df_to_csv, read_csv_to_df
+else:
+    # 当作为包的一部分导入时，使用相对导入
+    from .csv_utils import parseRelativePath, save_df_to_csv, read_csv_to_df
 
 
 
@@ -40,19 +50,25 @@ def merge(table1,table2):
                 # 提取表单一中的对应字段值并填充到表单二中
                 for col in new_columns:
                     if col in table1.columns:
-                        table2.at[index, col] = matching_rows.iloc[0][col]
+                        table2.at[index, col] = matching_rows.iloc[0][col] # 使用'表面风化'作为分化状态列
+    if '文物采样点' in table2.columns:
+        # 将备注中包含'未风化点'的样本标记为'无风化'
+        table2.loc[table2['文物采样点'].str.contains('未风化点', na=False), '表面风化'] = '无风化'
+        print("已根据文物采样点备注信息更新表面风化状态")
+    else:
+        print("警告: 数据中未找到'文物采样点'列，无法根据备注信息更新表面风化状态")
     return table2
 
 if __name__ == '__main__':
-    # 读取表格一
-    table1 = read_csv_to_df(parseRelativePath('../数据/预处理后的数据/表单1.csv'))
-    # 读取表格二
-    table2 = read_csv_to_df(parseRelativePath('../数据/预处理后的数据/表单2_有效数据.csv'))
+    # 读取表格一（修正路径，指向项目根目录下的数据文件夹）
+    table1 = read_csv_to_df(parseRelativePath('../../数据/预处理后的数据/表单1.csv'))
+    # 读取表格二（修正路径，指向项目根目录下的数据文件夹）
+    table2 = read_csv_to_df(parseRelativePath('../../数据/预处理后的数据/表单2_有效数据.csv'))
     if table1 is None or table2 is None:
         exit()
 
     # 执行合并操作
-    output_path = parseRelativePath('../数据/预处理后的数据/表单2_有效数据_合并后.csv')
+    output_path = parseRelativePath('../../数据/预处理后的数据/表单2_有效数据_合并后.csv')
 
     merged_table = merge(table1,table2)
 
